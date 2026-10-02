@@ -107,6 +107,9 @@ triggers:
 conditions: []
 
 actions:
+  - variables:
+      button_1_holding_max_iterations: !input button_1_holding_max_iterations
+
   - parallel:
       - repeat:
           while:
