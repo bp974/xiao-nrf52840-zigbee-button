@@ -41,6 +41,31 @@ blueprint:
       selector:
         action: {}
 
+    button_1_holding_interval:
+      name: Button 1 - While Holding Interval (seconds)
+      default: 0.2
+      selector:
+        number:
+          min: 0.05
+          max: 2
+          step: 0.05
+
+    button_1_holding_max_iterations:
+      name: Button 1 - While Holding Maximum Iterations
+      default: 100
+      selector:
+        number:
+          min: 1
+          max: 1000
+          step: 1
+
+    button_1_while_holding:
+      name: Button 1 - While Holding
+      description: Action repeated while Button 1 remains held.
+      default: []
+      selector:
+        action: {}
+
     button_2_single:
       name: Button 2 - Single Press
       default: []
@@ -65,6 +90,31 @@ blueprint:
       selector:
         action: {}
 
+    button_2_holding_interval:
+      name: Button 2 - While Holding Interval (seconds)
+      default: 0.2
+      selector:
+        number:
+          min: 0.05
+          max: 2
+          step: 0.05
+
+    button_2_holding_max_iterations:
+      name: Button 2 - While Holding Maximum Iterations
+      default: 100
+      selector:
+        number:
+          min: 1
+          max: 1000
+          step: 1
+
+    button_2_while_holding:
+      name: Button 2 - While Holding
+      description: Action repeated while Button 2 remains held.
+      default: []
+      selector:
+        action: {}
+
     button_3_single:
       name: Button 3 - Single Press
       default: []
@@ -85,6 +135,31 @@ blueprint:
 
     button_3_release:
       name: Button 3 - Release
+      default: []
+      selector:
+        action: {}
+
+    button_3_holding_interval:
+      name: Button 3 - While Holding Interval (seconds)
+      default: 0.2
+      selector:
+        number:
+          min: 0.05
+          max: 2
+          step: 0.05
+
+    button_3_holding_max_iterations:
+      name: Button 3 - While Holding Maximum Iterations
+      default: 100
+      selector:
+        number:
+          min: 1
+          max: 1000
+          step: 1
+
+    button_3_while_holding:
+      name: Button 3 - While Holding
+      description: Action repeated while Button 3 remains held.
       default: []
       selector:
         action: {}
@@ -180,52 +255,86 @@ triggers:
 conditions: []
 
 actions:
-  - choose:
-      - conditions:
-          - condition: trigger
-            id: button_1_single
-        sequence: !input button_1_single
-      - conditions:
-          - condition: trigger
-            id: button_1_double
-        sequence: !input button_1_double
-      - conditions:
-          - condition: trigger
-            id: button_1_hold
-        sequence: !input button_1_hold
-      - conditions:
-          - condition: trigger
-            id: button_1_release
-        sequence: !input button_1_release
-      - conditions:
-          - condition: trigger
-            id: button_2_single
-        sequence: !input button_2_single
-      - conditions:
-          - condition: trigger
-            id: button_2_double
-        sequence: !input button_2_double
-      - conditions:
-          - condition: trigger
-            id: button_2_hold
-        sequence: !input button_2_hold
-      - conditions:
-          - condition: trigger
-            id: button_2_release
-        sequence: !input button_2_release
-      - conditions:
-          - condition: trigger
-            id: button_3_single
-        sequence: !input button_3_single
-      - conditions:
-          - condition: trigger
-            id: button_3_double
-        sequence: !input button_3_double
-      - conditions:
-          - condition: trigger
-            id: button_3_hold
-        sequence: !input button_3_hold
-      - conditions:
-          - condition: trigger
-            id: button_3_release
-        sequence: !input button_3_release
+  - parallel:
+      - repeat:
+          while:
+            - condition: template
+              value_template: >-
+                {{ trigger.id == 'button_1_hold' and
+                   repeat.index <= (button_1_holding_max_iterations | int) }}
+          sequence:
+            - sequence: !input button_1_while_holding
+            - delay:
+                seconds: !input button_1_holding_interval
+
+      - repeat:
+          while:
+            - condition: template
+              value_template: >-
+                {{ trigger.id == 'button_2_hold' and
+                   repeat.index <= (button_2_holding_max_iterations | int) }}
+          sequence:
+            - sequence: !input button_2_while_holding
+            - delay:
+                seconds: !input button_2_holding_interval
+
+      - repeat:
+          while:
+            - condition: template
+              value_template: >-
+                {{ trigger.id == 'button_3_hold' and
+                   repeat.index <= (button_3_holding_max_iterations | int) }}
+          sequence:
+            - sequence: !input button_3_while_holding
+            - delay:
+                seconds: !input button_3_holding_interval
+
+      - choose:
+          - conditions:
+              - condition: trigger
+                id: button_1_single
+            sequence: !input button_1_single
+          - conditions:
+              - condition: trigger
+                id: button_1_double
+            sequence: !input button_1_double
+          - conditions:
+              - condition: trigger
+                id: button_1_hold
+            sequence: !input button_1_hold
+          - conditions:
+              - condition: trigger
+                id: button_1_release
+            sequence: !input button_1_release
+          - conditions:
+              - condition: trigger
+                id: button_2_single
+            sequence: !input button_2_single
+          - conditions:
+              - condition: trigger
+                id: button_2_double
+            sequence: !input button_2_double
+          - conditions:
+              - condition: trigger
+                id: button_2_hold
+            sequence: !input button_2_hold
+          - conditions:
+              - condition: trigger
+                id: button_2_release
+            sequence: !input button_2_release
+          - conditions:
+              - condition: trigger
+                id: button_3_single
+            sequence: !input button_3_single
+          - conditions:
+              - condition: trigger
+                id: button_3_double
+            sequence: !input button_3_double
+          - conditions:
+              - condition: trigger
+                id: button_3_hold
+            sequence: !input button_3_hold
+          - conditions:
+              - condition: trigger
+                id: button_3_release
+            sequence: !input button_3_release

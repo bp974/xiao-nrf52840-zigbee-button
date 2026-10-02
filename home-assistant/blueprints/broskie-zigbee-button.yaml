@@ -2,7 +2,8 @@ blueprint:
   name: Broskie Zigbee Button
   description: >
     Automation blueprint for the Broskie Applications Zigbee Button.
-    Supports single press, double press, long press, and release actions.
+    Supports single press, double press, long press, release, and repeated
+    while-holding actions.
   domain: automation
 
   input:
@@ -44,6 +45,33 @@ blueprint:
       selector:
         action: {}
 
+    button_1_holding_interval:
+      name: While Holding - Interval (seconds)
+      description: Interval between repeated while-holding actions.
+      default: 0.2
+      selector:
+        number:
+          min: 0.05
+          max: 2
+          step: 0.05
+
+    button_1_holding_max_iterations:
+      name: While Holding - Maximum Iterations
+      description: Safety limit for repeated while-holding actions.
+      default: 100
+      selector:
+        number:
+          min: 1
+          max: 1000
+          step: 1
+
+    button_1_while_holding:
+      name: Button 1 - While Holding
+      description: Action repeated while Button 1 remains held.
+      default: []
+      selector:
+        action: {}
+
 mode: restart
 max_exceeded: silent
 
@@ -79,23 +107,35 @@ triggers:
 conditions: []
 
 actions:
-  - choose:
-      - conditions:
-          - condition: trigger
-            id: button_1_single
-        sequence: !input button_1_single
+  - parallel:
+      - repeat:
+          while:
+            - condition: template
+              value_template: >-
+                {{ trigger.id == 'button_1_hold' and
+                   repeat.index <= (button_1_holding_max_iterations | int) }}
+          sequence:
+            - sequence: !input button_1_while_holding
+            - delay:
+                seconds: !input button_1_holding_interval
 
-      - conditions:
-          - condition: trigger
-            id: button_1_double
-        sequence: !input button_1_double
+      - choose:
+          - conditions:
+              - condition: trigger
+                id: button_1_single
+            sequence: !input button_1_single
 
-      - conditions:
-          - condition: trigger
-            id: button_1_hold
-        sequence: !input button_1_hold
+          - conditions:
+              - condition: trigger
+                id: button_1_double
+            sequence: !input button_1_double
 
-      - conditions:
-          - condition: trigger
-            id: button_1_release
-        sequence: !input button_1_release
+          - conditions:
+              - condition: trigger
+                id: button_1_hold
+            sequence: !input button_1_hold
+
+          - conditions:
+              - condition: trigger
+                id: button_1_release
+            sequence: !input button_1_release
